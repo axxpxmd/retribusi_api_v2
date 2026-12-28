@@ -36,4 +36,5 @@ Route::name('api.')->middleware('api.key')->group(function (): void {
 
     // Transaksi — SKRD (scoped ke OPD pemilik API-Key, status_bayar = 0)
     Route::get('/skrd', [SkrdController::class, 'index'])->name('skrd.index');
+    Route::get('/skrd/{id}', [SkrdController::class, 'show'])->whereNumber('id')->name('skrd.show');
 });

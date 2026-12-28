@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\Kecamatan;
+use App\Models\Kelurahan;
 use App\Models\TmJenisPendapatan;
 use App\Models\TmOpd;
 use App\Models\TmPengguna;
+use App\Models\TmRincianJenisPendapatan;
 use App\Models\TmTransaksiOpd;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -26,6 +29,35 @@ beforeEach(function (): void {
         $table->decimal('target_pendapatan', 15, 0)->nullable();
     });
 
+    Schema::create('tmrincian_jenis_pendapatans', function (Blueprint $table): void {
+        $table->id();
+        $table->unsignedInteger('id_jenis_pendapatan')->nullable();
+        $table->string('kd_jenis', 10)->nullable();
+        $table->string('rincian_pendapatan', 150)->nullable();
+        $table->string('nmr_rekening', 30)->nullable();
+        $table->string('nmr_rekening_denda', 30)->nullable();
+        $table->string('no_hp', 20);
+        $table->longText('password');
+        $table->string('nmid', 100)->nullable();
+        $table->timestamps();
+    });
+
+    Schema::create('kecamatans', function (Blueprint $table): void {
+        $table->id();
+        $table->string('kode', 9);
+        $table->string('n_kecamatan', 100);
+        $table->unsignedInteger('kabupaten_id')->default(40);
+        $table->timestamps();
+    });
+
+    Schema::create('kelurahans', function (Blueprint $table): void {
+        $table->id();
+        $table->string('kode', 14);
+        $table->string('n_kelurahan', 100);
+        $table->unsignedInteger('kecamatan_id');
+        $table->timestamps();
+    });
+
     Schema::create('tmpenggunas', function (Blueprint $table): void {
         $table->id();
         $table->unsignedBigInteger('user_id');
@@ -47,21 +79,35 @@ beforeEach(function (): void {
         $table->unsignedInteger('id_jenis_pendapatan')->nullable();
         $table->unsignedInteger('id_rincian_jenis_pendapatan')->nullable();
         $table->string('rincian_jenis_pendapatan', 150)->nullable();
+        $table->date('tgl_ttd')->nullable();
+        $table->string('nm_ttd', 100)->nullable();
+        $table->string('nip_ttd', 20)->nullable();
+        $table->string('nmr_daftar', 30)->nullable();
         $table->string('uraian_retribusi', 300)->nullable();
         $table->string('no_skrd', 20)->nullable();
         $table->string('no_bayar', 15)->nullable();
         $table->string('nm_wajib_pajak', 100)->nullable();
         $table->string('email', 200)->nullable();
         $table->string('no_telp', 20)->nullable();
+        $table->text('alamat_wp')->nullable();
+        $table->text('lokasi')->nullable();
+        $table->unsignedInteger('kecamatan_id')->nullable();
+        $table->unsignedInteger('kelurahan_id')->nullable();
         $table->string('jumlah_bayar', 13)->nullable();
         $table->string('denda', 13)->nullable();
+        $table->string('diskon', 3)->nullable();
         $table->string('total_bayar', 13)->nullable();
+        $table->string('nomor_va_bjb', 50)->nullable();
+        $table->string('total_bayar_bjb', 13)->nullable();
         $table->string('status_ttd', 1)->nullable()->default('0');
         $table->tinyInteger('status_bayar')->nullable()->default(0);
         $table->date('tgl_skrd_awal')->nullable();
         $table->date('tgl_skrd_akhir')->nullable();
+        $table->date('tgl_strd_akhir')->nullable();
         $table->text('text_qris')->nullable();
         $table->string('invoice_id', 100)->nullable();
+        $table->string('created_by', 50)->nullable();
+        $table->string('updated_by', 50)->nullable();
         $table->timestamps();
     });
 });
@@ -153,6 +199,8 @@ it('returns only unpaid skrd within default 30 days scoped to the API-Key OPD an
         'tgl_skrd_akhir' => '2027-01-20',
         'text_qris' => 'secret-qris',
         'invoice_id' => 'secret-invoice',
+        'created_by' => 'Admin Kesehatan',
+        'updated_by' => 'Admin Kesehatan | Perbarui SKRD',
     ]);
 
     $unsignedSkrd = TmTransaksiOpd::create([
@@ -350,4 +398,151 @@ it('supports sorting and pagination matching the SKRD table', function (): void 
         ->assertJsonPath('meta.total', 3)
         ->assertJsonPath('meta.per_page', 2)
         ->assertJsonPath('meta.last_page', 2);
+});
+
+it('returns skrd detail scoped to the API-Key OPD', function (): void {
+    $dinkes = createOpdWithApiKey('110201', 'DINAS KESEHATAN', 'DINKES', 'dinkes-key');
+    $dishub = createOpdWithApiKey('120901', 'DINAS PERHUBUNGAN', 'DISHUB', 'dishub-key');
+
+    $kecamatan = Kecamatan::create([
+        'kode' => '36.74.06',
+        'n_kecamatan' => ' Pamulang',
+        'kabupaten_id' => 40,
+    ]);
+
+    $kelurahan = Kelurahan::create([
+        'kode' => '36.74.06.1001',
+        'n_kelurahan' => 'Kedaung',
+        'kecamatan_id' => $kecamatan->id,
+    ]);
+
+    $jenis = TmJenisPendapatan::create([
+        'jenis_pendapatan' => 'Retribusi Pelayanan Kesehatan',
+    ]);
+
+    $rincian = TmRincianJenisPendapatan::create([
+        'id_jenis_pendapatan' => $jenis->id,
+        'kd_jenis' => '01',
+        'rincian_pendapatan' => 'Puskesmas Kedaung',
+        'nmr_rekening' => '4.1.02.01.01.0001',
+        'no_hp' => '081234567890',
+        'password' => 'secret',
+    ]);
+
+    $skrd = TmTransaksiOpd::create([
+        'id_opd' => $dinkes->id,
+        'id_jenis_pendapatan' => $jenis->id,
+        'id_rincian_jenis_pendapatan' => $rincian->id,
+        'rincian_jenis_pendapatan' => 'Puskesmas Kedaung',
+        'tgl_ttd' => '2026-12-20',
+        'nm_ttd' => 'dr. Kepala Dinas',
+        'nip_ttd' => '197610152007012007',
+        'nmr_daftar' => 'REG-001',
+        'nm_wajib_pajak' => 'Budi Santoso',
+        'email' => 'budi@example.com',
+        'no_telp' => '081234567890',
+        'alamat_wp' => 'Jl. Raya Kedaung No. 1',
+        'lokasi' => 'Pamulang',
+        'kecamatan_id' => $kecamatan->id,
+        'kelurahan_id' => $kelurahan->id,
+        'uraian_retribusi' => 'Pelayanan Laboratorium',
+        'no_skrd' => 'SKRD-DETAIL-01',
+        'no_bayar' => '1234567890',
+        'jumlah_bayar' => '150000',
+        'denda' => '5000',
+        'diskon' => '0',
+        'total_bayar' => '155000',
+        'nomor_va_bjb' => '1234567890123456',
+        'total_bayar_bjb' => '155000',
+        'status_ttd' => '1',
+        'status_bayar' => 0,
+        'tgl_skrd_awal' => '2026-12-20',
+        'tgl_skrd_akhir' => '2027-01-20',
+        'tgl_strd_akhir' => '2027-02-20',
+        'text_qris' => 'secret-qris',
+        'invoice_id' => 'secret-invoice',
+        'created_by' => 'Admin Kesehatan',
+        'updated_by' => 'Admin Kesehatan | Perbarui SKRD',
+    ]);
+
+    $otherOpdSkrd = TmTransaksiOpd::create([
+        'id_opd' => $dishub->id,
+        'no_skrd' => 'SKRD-OTHER',
+        'status_bayar' => 0,
+    ]);
+
+    $paidSkrd = TmTransaksiOpd::create([
+        'id_opd' => $dinkes->id,
+        'no_skrd' => 'SKRD-PAID',
+        'status_bayar' => 1,
+    ]);
+
+    $this->withHeader('API-Key', 'dinkes-key')
+        ->getJson("/api/skrd/{$skrd->id}")
+        ->assertSuccessful()
+        ->assertJson([
+            'status' => true,
+            'message' => 'Detail SKRD berhasil diambil.',
+            'opd' => [
+                'id' => $dinkes->id,
+                'n_opd' => 'DINAS KESEHATAN',
+                'initial' => 'DINKES',
+            ],
+            'data' => [
+                'id' => $skrd->id,
+                'no_skrd' => 'SKRD-DETAIL-01',
+                'no_bayar' => '1234567890',
+                'nmr_daftar' => 'REG-001',
+                'wajib_pajak' => [
+                    'nm_wajib_pajak' => 'Budi Santoso',
+                    'no_telp' => '081234567890',
+                    'email' => 'budi@example.com',
+                    'alamat_wp' => 'Jl. Raya Kedaung No. 1',
+                    'lokasi' => 'Pamulang',
+                    'kecamatan' => 'Pamulang',
+                    'kelurahan' => 'Kedaung',
+                ],
+                'jenis_pendapatan' => 'Retribusi Pelayanan Kesehatan',
+                'rincian_jenis_pendapatan' => 'Puskesmas Kedaung',
+                'ketetapan' => 150000,
+                'denda' => 5000,
+                'diskon' => 0,
+                'nomor_va_bjb' => '1234567890123456',
+                'status_bayar' => 0,
+                'status_bayar_label' => 'Belum Bayar',
+                'status_ttd' => '1',
+                'status_ttd_label' => 'Sudah TTD',
+                'nm_ttd' => 'dr. Kepala Dinas',
+                'nip_ttd' => '197610152007012007',
+                'tgl_ttd' => '2026-12-20',
+                'tgl_skrd_awal' => '2026-12-20',
+                'tgl_skrd_akhir' => '2027-01-20',
+                'tgl_strd_akhir' => '2027-02-20',
+                'created_by' => 'Admin Kesehatan',
+                'updated_by' => 'Admin Kesehatan | Perbarui SKRD',
+            ],
+        ])
+        ->assertJsonMissingPath('opd.kode')
+        ->assertJsonMissingPath('data.rincian_jenis_pendapatan_detail')
+        ->assertJsonMissingPath('data.jumlah_bayar')
+        ->assertJsonMissingPath('data.total_bayar')
+        ->assertJsonMissingPath('data.total_bayar_bjb')
+        ->assertJsonMissingPath('data.text_qris')
+        ->assertJsonMissingPath('data.invoice_id');
+
+    $this->withHeader('API-Key', 'dinkes-key')
+        ->getJson("/api/skrd/{$otherOpdSkrd->id}")
+        ->assertNotFound()
+        ->assertJson([
+            'status' => false,
+            'message' => 'Data SKRD tidak ditemukan.',
+        ]);
+
+    $this->withHeader('API-Key', 'dinkes-key')
+        ->getJson("/api/skrd/{$paidSkrd->id}")
+        ->assertNotFound()
+        ->assertJson([
+            'status' => false,
+            'message' => 'Data SKRD tidak ditemukan.',
+        ]);
 });

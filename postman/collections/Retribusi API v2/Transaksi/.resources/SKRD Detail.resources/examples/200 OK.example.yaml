@@ -1,0 +1,65 @@
+$kind: http-example
+name: 200 OK
+request:
+  method: GET
+  url: '{{base_url}}/api/skrd/1001'
+  headers:
+    - key: API-Key
+      value: '{{api_key}}'
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": true,
+        "message": "Detail SKRD berhasil diambil.",
+        "opd": {
+          "id": 2,
+          "n_opd": "DINAS KESEHATAN",
+          "initial": "DINKES"
+        },
+        "data": {
+          "id": 1001,
+          "no_skrd": "SKRD-001",
+          "no_bayar": "1234567890",
+          "nmr_daftar": "REG-001",
+          "wajib_pajak": {
+            "nm_wajib_pajak": "Budi Santoso",
+            "no_telp": "081234567890",
+            "email": "budi@example.com",
+            "alamat_wp": "Jl. Raya Kedaung No. 1",
+            "lokasi": "Pamulang",
+            "kecamatan": "Pamulang",
+            "kelurahan": "Kedaung"
+          },
+          "jenis_pendapatan": "Retribusi Pelayanan Kesehatan",
+          "rincian_jenis_pendapatan": "Puskesmas Kedaung",
+          "uraian_retribusi": "Pelayanan Laboratorium",
+          "ketetapan": 150000,
+          "denda": 0,
+          "diskon": 0,
+          "nomor_va_bjb": "1234567890123456",
+          "status_bayar": 0,
+          "status_bayar_label": "Belum Bayar",
+          "status_ttd": "1",
+          "status_ttd_label": "Sudah TTD",
+          "nm_ttd": "dr. Kepala Dinas",
+          "nip_ttd": "197610152007012007",
+          "tgl_ttd": "2026-12-20",
+          "tgl_skrd_awal": "2026-12-20",
+          "tgl_skrd_akhir": "2027-01-20",
+          "tgl_strd_akhir": "2027-02-20",
+          "created_by": "Admin Kesehatan",
+          "updated_by": "Admin Kesehatan | Perbarui SKRD",
+          "created_at": "2026-12-20T03:00:00.000000Z",
+          "updated_at": "2026-12-20T03:00:00.000000Z"
+        }
+      }
+order: 1000

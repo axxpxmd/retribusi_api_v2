@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\SkrdDetailResource;
 use App\Http\Resources\SkrdResource;
 use App\Models\TmJenisPendapatan;
 use App\Models\TmOpd;
@@ -182,6 +183,85 @@ class SkrdController extends Controller
                 'from' => $skrds->firstItem(),
                 'to' => $skrds->lastItem(),
             ],
+        ]);
+    }
+
+    /**
+     * Display the specified SKRD detail scoped to the OPD resolved from the API-Key header.
+     */
+    public function show(Request $request, int $id): JsonResponse
+    {
+        $opd = $request->attributes->get('opd');
+
+        if (! $opd instanceof TmOpd) {
+            return response()->json([
+                'status' => false,
+                'message' => 'OPD untuk API-Key ini tidak ditemukan.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $skrd = TmTransaksiOpd::query()
+            ->select([
+                'id',
+                'id_opd',
+                'id_jenis_pendapatan',
+                'id_rincian_jenis_pendapatan',
+                'rincian_jenis_pendapatan',
+                'tgl_ttd',
+                'nm_ttd',
+                'nip_ttd',
+                'nmr_daftar',
+                'nm_wajib_pajak',
+                'email',
+                'no_telp',
+                'alamat_wp',
+                'lokasi',
+                'kecamatan_id',
+                'kelurahan_id',
+                'uraian_retribusi',
+                'no_skrd',
+                'no_bayar',
+                'jumlah_bayar',
+                'denda',
+                'diskon',
+                'nomor_va_bjb',
+                'status_ttd',
+                'status_bayar',
+                'tgl_skrd_awal',
+                'tgl_skrd_akhir',
+                'tgl_strd_akhir',
+                'created_by',
+                'updated_by',
+                'created_at',
+                'updated_at',
+            ])
+            ->with([
+                'jenisPendapatan:id,jenis_pendapatan',
+                'rincianJenisPendapatan:id,rincian_pendapatan',
+                'kecamatan:id,n_kecamatan',
+                'kelurahan:id,n_kelurahan',
+            ])
+            ->where('id', $id)
+            ->where('id_opd', $opd->id)
+            ->where('status_bayar', 0)
+            ->first();
+
+        if (! $skrd) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Data SKRD tidak ditemukan.',
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Detail SKRD berhasil diambil.',
+            'opd' => [
+                'id' => $opd->id,
+                'n_opd' => $opd->n_opd,
+                'initial' => $opd->initial,
+            ],
+            'data' => new SkrdDetailResource($skrd),
         ]);
     }
 }
