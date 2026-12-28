@@ -1,0 +1,24 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/jenis-pendapatan'
+order: 3000
+headers:
+  - key: API-Key
+    value: invalid-api-key
+  - key: Accept
+    value: application/json
+examples: './.resources/Jenis Pendapatan - API Key Tidak Valid.resources/examples'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 401 when API-Key is invalid', function () {
+          pm.response.to.have.status(401);
+      });
+
+      pm.test('Error response matches contract', function () {
+          pm.response.to.be.json;
+          const json = pm.response.json();
+          pm.expect(json.status).to.eql(false);
+          pm.expect(json.message).to.eql('API-Key tidak valid.');
+      });
