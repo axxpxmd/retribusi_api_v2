@@ -183,7 +183,6 @@ it('returns jenis pendapatan filtered by the opd_id from tmpenggunas', function 
             'message' => 'Data jenis pendapatan berhasil diambil.',
             'opd' => [
                 'id' => $dishub->id,
-                'kode' => '120901',
                 'n_opd' => 'DINAS PERHUBUNGAN',
                 'initial' => 'DISHUB',
             ],
@@ -200,7 +199,8 @@ it('returns jenis pendapatan filtered by the opd_id from tmpenggunas', function 
                 ],
             ],
         ])
-        ->assertJsonCount(2, 'data');
+        ->assertJsonCount(2, 'data')
+        ->assertJsonMissingPath('opd.kode');
 });
 
 it('returns an empty list when the OPD has no jenis pendapatan mapped', function (): void {
@@ -227,7 +227,6 @@ it('returns an empty list when the OPD has no jenis pendapatan mapped', function
             'status' => true,
             'opd' => [
                 'id' => $opd->id,
-                'kode' => '110101',
                 'n_opd' => 'DINAS PENDIDIKAN',
                 'initial' => 'DINDIK',
             ],

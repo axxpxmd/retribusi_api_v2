@@ -22,7 +22,6 @@ response:
         "message": "Data SKRD berhasil diambil.",
         "opd": {
           "id": 2,
-          "kode": "110201",
           "n_opd": "DINAS KESEHATAN",
           "initial": "DINKES"
         },

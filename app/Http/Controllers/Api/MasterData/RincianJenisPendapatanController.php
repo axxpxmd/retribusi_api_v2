@@ -57,7 +57,6 @@ class RincianJenisPendapatanController extends Controller
             'message' => 'Data rincian jenis pendapatan berhasil diambil.',
             'opd' => [
                 'id' => $opd->id,
-                'kode' => $opd->kode,
                 'n_opd' => $opd->n_opd,
                 'initial' => $opd->initial,
             ],

@@ -123,7 +123,6 @@ it('returns penanda tangan scoped to the OPD without sensitive fields', function
             'message' => 'Data penanda tangan berhasil diambil.',
             'opd' => [
                 'id' => $dinkes->id,
-                'kode' => '110201',
                 'n_opd' => 'DINAS KESEHATAN',
                 'initial' => 'DINKES',
             ],

@@ -182,7 +182,6 @@ it('returns rincian jenis pendapatan scoped to the OPD without sensitive fields'
             'message' => 'Data rincian jenis pendapatan berhasil diambil.',
             'opd' => [
                 'id' => $dinkes->id,
-                'kode' => '110201',
                 'n_opd' => 'DINAS KESEHATAN',
                 'initial' => 'DINKES',
             ],
@@ -197,6 +196,7 @@ it('returns rincian jenis pendapatan scoped to the OPD without sensitive fields'
             ],
         ])
         ->assertJsonCount(1, 'data')
+        ->assertJsonMissingPath('opd.kode')
         ->assertJsonMissingPath('data.0.id_jenis_pendapatan')
         ->assertJsonMissingPath('data.0.kd_jenis')
         ->assertJsonMissingPath('data.0.nmid')

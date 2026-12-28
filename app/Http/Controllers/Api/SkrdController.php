@@ -163,7 +163,6 @@ class SkrdController extends Controller
             'message' => 'Data SKRD berhasil diambil.',
             'opd' => [
                 'id' => $opd->id,
-                'kode' => $opd->kode,
                 'n_opd' => $opd->n_opd,
                 'initial' => $opd->initial,
             ],

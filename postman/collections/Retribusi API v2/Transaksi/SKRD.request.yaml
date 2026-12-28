@@ -61,7 +61,7 @@ scripts:
           pm.expect(json.status).to.eql(true);
           pm.expect(json.message).to.be.a('string').and.not.empty;
           pm.expect(json.opd).to.be.an('object');
-          pm.expect(json.opd).to.have.all.keys('id', 'kode', 'n_opd', 'initial');
+          pm.expect(json.opd).to.have.all.keys('id', 'n_opd', 'initial');
           pm.expect(json.filters).to.be.an('object');
           pm.expect(json.filters).to.have.all.keys('tgl_awal', 'tgl_akhir', 'no_skrd', 'status_ttd', 'search');
           pm.expect(json.data).to.be.an('array');

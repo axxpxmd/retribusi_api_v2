@@ -216,7 +216,6 @@ it('returns only unpaid skrd within default 30 days scoped to the API-Key OPD an
             'message' => 'Data SKRD berhasil diambil.',
             'opd' => [
                 'id' => $dinkes->id,
-                'kode' => '110201',
                 'n_opd' => 'DINAS KESEHATAN',
                 'initial' => 'DINKES',
             ],
@@ -246,6 +245,7 @@ it('returns only unpaid skrd within default 30 days scoped to the API-Key OPD an
         ->assertJsonPath('data.1.opd_initial', 'DINKES')
         ->assertJsonPath('data.1.status_ttd', '1')
         ->assertJsonPath('data.1.status_ttd_label', 'Sudah TTD')
+        ->assertJsonMissingPath('opd.kode')
         ->assertJsonMissingPath('data.1.text_qris')
         ->assertJsonMissingPath('data.1.invoice_id')
         ->assertJsonMissingPath('data.1.email')
