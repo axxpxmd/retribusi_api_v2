@@ -1,0 +1,42 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/kelurahan/:kecamatan_id'
+order: 7000
+headers:
+  - key: API-Key
+    value: '{{api_key}}'
+    description: API Key client dari tabel tmpenggunas.api_key
+  - key: Accept
+    value: application/json
+pathVariables:
+  - key: kecamatan_id
+    value: '495'
+    description: ID kecamatan (kabupaten_id = 40)
+examples: './.resources/Kelurahan.resources/examples'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Response is JSON with expected envelope', function () {
+          pm.response.to.be.json;
+          const json = pm.response.json();
+          pm.expect(json.status).to.eql(true);
+          pm.expect(json.message).to.be.a('string').and.not.empty;
+          pm.expect(json.kecamatan).to.be.an('object').and.have.all.keys('id', 'kode', 'n_kecamatan');
+          pm.expect(json.data).to.be.an('array').and.not.empty;
+      });
+
+      pm.test('Each kelurahan item matches contract and belongs to requested kecamatan', function () {
+          const json = pm.response.json();
+          let previousId = 0;
+          json.data.forEach(function (item) {
+              pm.expect(item).to.have.all.keys('id', 'kode', 'n_kelurahan', 'kecamatan_id');
+              pm.expect(item.id).to.be.a('number').and.above(previousId);
+              pm.expect(item.kecamatan_id).to.eql(json.kecamatan.id);
+              previousId = item.id;
+          });
+      });

@@ -1,0 +1,42 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/penanda-tangan'
+order: 5000
+headers:
+  - key: API-Key
+    value: '{{api_key}}'
+    description: API Key client dari tabel tmpenggunas.api_key
+  - key: Accept
+    value: application/json
+examples: './.resources/Penanda Tangan.resources/examples'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Response is JSON with expected envelope', function () {
+          pm.response.to.be.json;
+          const json = pm.response.json();
+          pm.expect(json.status).to.eql(true);
+          pm.expect(json.message).to.be.a('string').and.not.empty;
+          pm.expect(json.opd).to.be.an('object');
+          pm.expect(json.opd).to.have.all.keys('id', 'kode', 'n_opd', 'initial');
+          pm.expect(json.data).to.be.an('array');
+      });
+
+      pm.test('Each penanda tangan item matches contract and hides sensitive fields', function () {
+          const items = pm.response.json().data;
+          let previousId = 0;
+          items.forEach(function (item) {
+              pm.expect(item).to.have.all.keys('id', 'nama', 'nip');
+              pm.expect(item.id).to.be.a('number').and.above(previousId);
+              previousId = item.id;
+              pm.expect(item).to.not.have.property('email');
+              pm.expect(item).to.not.have.property('phone');
+              pm.expect(item).to.not.have.property('nik');
+              pm.expect(item).to.not.have.property('api_key');
+          });
+      });

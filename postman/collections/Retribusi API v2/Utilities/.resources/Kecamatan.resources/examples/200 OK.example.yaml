@@ -1,0 +1,36 @@
+$kind: http-example
+name: 200 OK
+request:
+  method: GET
+  url: '{{base_url}}/api/kecamatan'
+  headers:
+    - key: API-Key
+      value: '{{api_key}}'
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": true,
+        "message": "Data kecamatan berhasil diambil.",
+        "data": [
+          {
+            "id": 495,
+            "kode": "36.74.04",
+            "n_kecamatan": "Ciputat"
+          },
+          {
+            "id": 496,
+            "kode": "36.74.05",
+            "n_kecamatan": "Ciputat Timur"
+          }
+        ]
+      }
+order: 1000
