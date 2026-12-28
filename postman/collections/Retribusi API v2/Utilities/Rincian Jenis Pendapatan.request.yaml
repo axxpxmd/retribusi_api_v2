@@ -1,0 +1,51 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/rincian-jenis-pendapatan'
+order: 4000
+headers:
+  - key: API-Key
+    value: '{{api_key}}'
+    description: API Key client dari tabel tmpenggunas.api_key
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: id_jenis_pendapatan
+    value: ''
+    description: Opsional - filter berdasarkan id_jenis_pendapatan milik OPD
+    disabled: true
+examples: './.resources/Rincian Jenis Pendapatan.resources/examples'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Response is JSON with expected envelope', function () {
+          pm.response.to.be.json;
+          const json = pm.response.json();
+          pm.expect(json.status).to.eql(true);
+          pm.expect(json.message).to.be.a('string').and.not.empty;
+          pm.expect(json.opd).to.be.an('object');
+          pm.expect(json.opd).to.have.all.keys('id', 'kode', 'n_opd', 'initial');
+          pm.expect(json.data).to.be.an('array');
+      });
+
+      pm.test('Each rincian item matches contract and hides excluded fields', function () {
+          const items = pm.response.json().data;
+          items.forEach(function (item) {
+              pm.expect(item).to.have.all.keys(
+                  'id',
+                  'jenis_pendapatan',
+                  'rincian_pendapatan',
+                  'nmr_rekening',
+                  'nmr_rekening_denda',
+              );
+              pm.expect(item).to.not.have.property('id_jenis_pendapatan');
+              pm.expect(item).to.not.have.property('kd_jenis');
+              pm.expect(item).to.not.have.property('nmid');
+              pm.expect(item).to.not.have.property('password');
+              pm.expect(item).to.not.have.property('no_hp');
+          });
+      });

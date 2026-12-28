@@ -1,4 +1,4 @@
-name: Local
+name: Retribusi API v2 (Local)
 values:
   - key: base_url
     value: 'http://127.0.0.1:8000'

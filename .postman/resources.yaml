@@ -1,0 +1,9 @@
+workspace:
+  id: eeded792-87bb-4313-b07d-4da848e21952
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/Retribusi API v2: 12887301-07d3311a-79ca-4a42-b185-69611c462e58
+  environments:
+    ../postman/environments/Retribusi API v2 (Local).environment.yaml: 12887301-aa6e316f-cd2c-4a33-a56d-975bb734749c

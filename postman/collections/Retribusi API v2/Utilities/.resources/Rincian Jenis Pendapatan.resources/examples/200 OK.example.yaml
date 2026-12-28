@@ -1,0 +1,39 @@
+$kind: http-example
+name: 200 OK
+request:
+  method: GET
+  url: '{{base_url}}/api/rincian-jenis-pendapatan'
+  headers:
+    - key: API-Key
+      value: '{{api_key}}'
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": true,
+        "message": "Data rincian jenis pendapatan berhasil diambil.",
+        "opd": {
+          "id": 2,
+          "kode": "110201",
+          "n_opd": "DINAS KESEHATAN",
+          "initial": "DINKES"
+        },
+        "data": [
+          {
+            "id": 1,
+            "jenis_pendapatan": "Retribusi Pelayanan Kesehatan",
+            "rincian_pendapatan": "Retribusi Pelayanan Kesehatan di Puskesmas Kedaung",
+            "nmr_rekening": "4.1.02.01.01.0001",
+            "nmr_rekening_denda": "4.1.04.13.01.0001"
+          }
+        ]
+      }
+order: 1000

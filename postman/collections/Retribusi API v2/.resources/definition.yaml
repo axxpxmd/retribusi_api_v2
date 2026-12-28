@@ -3,6 +3,6 @@ name: Retribusi API v2
 description: Dokumentasi dan pengujian endpoint API Retribusi v2. Setiap endpoint memerlukan header API-Key yang terdaftar pada tabel tmpenggunas.
 variables:
   - key: base_url
-    value: 'http://localhost/retribusi_api_v2/public'
+    value: 'http://127.0.0.1:8000'
   - key: api_key
     value: ''
