@@ -4,8 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 #[Table('tmtransaksi_opd')]
 #[Fillable([
@@ -113,5 +115,43 @@ class TmTransaksiOpd extends Model
     public function apiUser(): BelongsTo
     {
         return $this->belongsTo(TmUser::class, 'user_api');
+    }
+
+    /**
+     * Get the masked payment number when the SKRD has not been signed yet.
+     */
+    protected function maskedNoBayar(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            $noBayar = trim((string) ($this->no_bayar ?? ''));
+            if ($noBayar === '' || $noBayar === '-') {
+                return null;
+            }
+
+            if ((string) $this->status_ttd === '1') {
+                return $noBayar;
+            }
+
+            $length = strlen($noBayar);
+            if ($length <= 4) {
+                return Str::mask($noBayar, '*', 1);
+            }
+
+            $visiblePrefix = min(4, max(1, $length - 3));
+
+            return Str::mask($noBayar, '*', $visiblePrefix);
+        });
+    }
+
+    /**
+     * Get the human-readable label for status_ttd.
+     */
+    protected function statusTtdLabel(): Attribute
+    {
+        return Attribute::get(fn (): string => match ((string) ($this->status_ttd ?? '0')) {
+            '1' => 'Sudah TTD',
+            '2' => 'Proses TTD',
+            default => 'Belum TTD',
+        });
     }
 }

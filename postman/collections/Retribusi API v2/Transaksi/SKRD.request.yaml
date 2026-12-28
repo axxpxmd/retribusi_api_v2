@@ -1,0 +1,97 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/skrd'
+order: 1000
+description: Menampilkan daftar data SKRD (status_bayar = 0) dari tabel tmtransaksi_opd yang di-scope ke OPD pemilik API-Key, mengikuti filter dan kolom halaman SKRD.
+headers:
+  - key: API-Key
+    value: '{{api_key}}'
+    description: API Key client dari tabel tmpenggunas.api_key
+  - key: Accept
+    value: application/json
+queryParams:
+  - key: tgl_awal
+    value: ''
+    description: Opsional (Y-m-d) - tanggal awal tgl_skrd_awal. Default 30 hari terakhir jika tgl_awal & tgl_akhir kosong.
+    disabled: true
+  - key: tgl_akhir
+    value: ''
+    description: Opsional (Y-m-d) - tanggal akhir tgl_skrd_awal (>= tgl_awal). Default hari ini jika tgl_awal & tgl_akhir kosong.
+    disabled: true
+  - key: no_skrd
+    value: ''
+    description: Opsional - filter parsial No. SKRD (LIKE)
+    disabled: true
+  - key: status_ttd
+    value: all
+    description: 'Opsional - status TTD: all | 0 (Belum TTD) | 1 (Sudah TTD) | 2 (Proses TTD)'
+    disabled: true
+  - key: search
+    value: ''
+    description: Opsional - pencarian pada no_skrd, no_bayar, nm_wajib_pajak, rincian_jenis_pendapatan, uraian_retribusi, atau jenis_pendapatan
+    disabled: true
+  - key: per_page
+    value: '25'
+    description: Opsional - jumlah data per halaman (1-100). Default 25.
+    disabled: true
+  - key: page
+    value: '1'
+    description: Opsional - nomor halaman (>= 1). Default 1.
+    disabled: true
+  - key: sort_by
+    value: ''
+    description: 'Opsional - kolom urut: no_skrd | no_bayar | nm_wajib_pajak | jenis_pendapatan | tgl_skrd_awal | jumlah_bayar | status_ttd. Default id.'
+    disabled: true
+  - key: sort_dir
+    value: desc
+    description: 'Opsional - arah urut: asc | desc. Default desc.'
+    disabled: true
+examples: './.resources/SKRD.resources/examples'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status code is 200', function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Response is JSON with expected envelope', function () {
+          pm.response.to.be.json;
+          const json = pm.response.json();
+          pm.expect(json.status).to.eql(true);
+          pm.expect(json.message).to.be.a('string').and.not.empty;
+          pm.expect(json.opd).to.be.an('object');
+          pm.expect(json.opd).to.have.all.keys('id', 'kode', 'n_opd', 'initial');
+          pm.expect(json.filters).to.be.an('object');
+          pm.expect(json.filters).to.have.all.keys('tgl_awal', 'tgl_akhir', 'no_skrd', 'status_ttd', 'search');
+          pm.expect(json.data).to.be.an('array');
+          pm.expect(json.meta).to.be.an('object');
+          pm.expect(json.meta).to.have.all.keys('current_page', 'per_page', 'total', 'last_page', 'from', 'to');
+      });
+
+      pm.test('Each SKRD item matches contract and hides sensitive fields', function () {
+          const items = pm.response.json().data;
+          items.forEach(function (item) {
+              pm.expect(item).to.have.all.keys(
+                  'id',
+                  'no_skrd',
+                  'no_bayar',
+                  'nm_wajib_pajak',
+                  'jenis_retribusi',
+                  'rincian_jenis_pendapatan',
+                  'uraian_retribusi',
+                  'opd_initial',
+                  'tgl_skrd_awal',
+                  'tgl_skrd_akhir',
+                  'jumlah_bayar',
+                  'denda',
+                  'total_bayar',
+                  'status_ttd',
+                  'status_ttd_label',
+              );
+              pm.expect(item).to.not.have.property('text_qris');
+              pm.expect(item).to.not.have.property('invoice_id');
+              pm.expect(item).to.not.have.property('email');
+              pm.expect(item).to.not.have.property('no_telp');
+          });
+      });

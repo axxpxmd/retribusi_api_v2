@@ -1,0 +1,64 @@
+$kind: http-example
+name: 200 OK
+request:
+  method: GET
+  url: '{{base_url}}/api/skrd'
+  headers:
+    - key: API-Key
+      value: '{{api_key}}'
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": true,
+        "message": "Data SKRD berhasil diambil.",
+        "opd": {
+          "id": 2,
+          "kode": "110201",
+          "n_opd": "DINAS KESEHATAN",
+          "initial": "DINKES"
+        },
+        "filters": {
+          "tgl_awal": "2026-11-28",
+          "tgl_akhir": "2026-12-28",
+          "no_skrd": null,
+          "status_ttd": "all",
+          "search": null
+        },
+        "data": [
+          {
+            "id": 1001,
+            "no_skrd": "SKRD-001",
+            "no_bayar": "1234******",
+            "nm_wajib_pajak": "Budi Santoso",
+            "jenis_retribusi": "Retribusi Pelayanan Kesehatan",
+            "rincian_jenis_pendapatan": "Puskesmas Kedaung",
+            "uraian_retribusi": "Pelayanan Laboratorium",
+            "opd_initial": "DINKES",
+            "tgl_skrd_awal": "2026-12-20",
+            "tgl_skrd_akhir": "2027-01-20",
+            "jumlah_bayar": 150000,
+            "denda": 0,
+            "total_bayar": 150000,
+            "status_ttd": "0",
+            "status_ttd_label": "Belum TTD"
+          }
+        ],
+        "meta": {
+          "current_page": 1,
+          "per_page": 25,
+          "total": 1,
+          "last_page": 1,
+          "from": 1,
+          "to": 1
+        }
+      }
+order: 1000

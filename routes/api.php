@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MasterData\KecamatanController;
 use App\Http\Controllers\Api\MasterData\KelurahanController;
 use App\Http\Controllers\Api\MasterData\PenandaTanganController;
 use App\Http\Controllers\Api\MasterData\RincianJenisPendapatanController;
+use App\Http\Controllers\Api\SkrdController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,4 +33,7 @@ Route::name('api.')->middleware('api.key')->group(function (): void {
     // Master Data — Wilayah (kabupaten_id = 40)
     Route::get('/kecamatan', [KecamatanController::class, 'index'])->name('kecamatan.index');
     Route::get('/kelurahan/{kecamatanId}', [KelurahanController::class, 'index'])->whereNumber('kecamatanId')->name('kelurahan.index');
+
+    // Transaksi — SKRD (scoped ke OPD pemilik API-Key, status_bayar = 0)
+    Route::get('/skrd', [SkrdController::class, 'index'])->name('skrd.index');
 });
