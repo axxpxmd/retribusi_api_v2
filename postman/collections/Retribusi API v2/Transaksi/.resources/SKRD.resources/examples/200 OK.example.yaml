@@ -40,15 +40,11 @@ response:
             "nm_wajib_pajak": "Budi Santoso",
             "jenis_retribusi": "Retribusi Pelayanan Kesehatan",
             "rincian_jenis_pendapatan": "Puskesmas Kedaung",
-            "uraian_retribusi": "Pelayanan Laboratorium",
-            "opd_initial": "DINKES",
             "tgl_skrd_awal": "2026-12-20",
             "tgl_skrd_akhir": "2027-01-20",
-            "jumlah_bayar": 150000,
+            "ketetapan": 150000,
             "denda": 0,
-            "total_bayar": 150000,
-            "status_ttd": "0",
-            "status_ttd_label": "Belum TTD"
+            "status_ttd": "0"
           }
         ],
         "meta": {

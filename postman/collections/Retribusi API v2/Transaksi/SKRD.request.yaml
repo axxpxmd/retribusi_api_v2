@@ -79,16 +79,17 @@ scripts:
                   'nm_wajib_pajak',
                   'jenis_retribusi',
                   'rincian_jenis_pendapatan',
-                  'uraian_retribusi',
-                  'opd_initial',
                   'tgl_skrd_awal',
                   'tgl_skrd_akhir',
-                  'jumlah_bayar',
+                  'ketetapan',
                   'denda',
-                  'total_bayar',
                   'status_ttd',
-                  'status_ttd_label',
               );
+              pm.expect(item).to.not.have.property('uraian_retribusi');
+              pm.expect(item).to.not.have.property('opd_initial');
+              pm.expect(item).to.not.have.property('jumlah_bayar');
+              pm.expect(item).to.not.have.property('total_bayar');
+              pm.expect(item).to.not.have.property('status_ttd_label');
               pm.expect(item).to.not.have.property('text_qris');
               pm.expect(item).to.not.have.property('invoice_id');
               pm.expect(item).to.not.have.property('email');

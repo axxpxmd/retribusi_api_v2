@@ -90,7 +90,6 @@ class SkrdController extends Controller
                 'tmtransaksi_opd.id_opd',
                 'tmtransaksi_opd.id_jenis_pendapatan',
                 'tmtransaksi_opd.rincian_jenis_pendapatan',
-                'tmtransaksi_opd.uraian_retribusi',
                 'tmtransaksi_opd.no_skrd',
                 'tmtransaksi_opd.no_bayar',
                 'tmtransaksi_opd.nm_wajib_pajak',
@@ -98,13 +97,11 @@ class SkrdController extends Controller
                 'tmtransaksi_opd.tgl_skrd_akhir',
                 'tmtransaksi_opd.jumlah_bayar',
                 'tmtransaksi_opd.denda',
-                'tmtransaksi_opd.total_bayar',
                 'tmtransaksi_opd.status_ttd',
                 'tmtransaksi_opd.status_bayar',
             ])
             ->with([
                 'jenisPendapatan:id,jenis_pendapatan',
-                'opd:id,n_opd,initial',
             ])
             ->where('tmtransaksi_opd.id_opd', $opd->id)
             ->where('tmtransaksi_opd.status_bayar', 0);

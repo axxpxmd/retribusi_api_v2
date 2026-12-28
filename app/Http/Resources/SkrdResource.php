@@ -26,18 +26,11 @@ class SkrdResource extends JsonResource
             'jenis_retribusi' => ($this->relationLoaded('jenisPendapatan') ? $this->jenisPendapatan?->jenis_pendapatan : null)
                 ?? $this->rincian_jenis_pendapatan,
             'rincian_jenis_pendapatan' => $this->rincian_jenis_pendapatan,
-            'uraian_retribusi' => $this->uraian_retribusi,
-            'opd_initial' => $this->whenLoaded(
-                'opd',
-                fn (): ?string => $this->opd?->initial,
-            ),
             'tgl_skrd_awal' => $this->tgl_skrd_awal?->toDateString(),
             'tgl_skrd_akhir' => $this->tgl_skrd_akhir?->toDateString(),
-            'jumlah_bayar' => is_numeric($this->jumlah_bayar) ? (int) $this->jumlah_bayar : null,
+            'ketetapan' => is_numeric($this->jumlah_bayar) ? (int) $this->jumlah_bayar : null,
             'denda' => is_numeric($this->denda) ? (int) $this->denda : null,
-            'total_bayar' => is_numeric($this->total_bayar) ? (int) $this->total_bayar : null,
             'status_ttd' => (string) ($this->status_ttd ?? '0'),
-            'status_ttd_label' => $this->status_ttd_label,
         ];
     }
 }
