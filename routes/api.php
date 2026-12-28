@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\MasterData\KelurahanController;
 use App\Http\Controllers\Api\MasterData\PenandaTanganController;
 use App\Http\Controllers\Api\MasterData\RincianJenisPendapatanController;
 use App\Http\Controllers\Api\SkrdController;
+use App\Http\Controllers\Api\StsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,4 +38,8 @@ Route::name('api.')->middleware('api.key')->group(function (): void {
     // Transaksi — SKRD (scoped ke OPD pemilik API-Key, status_bayar = 0)
     Route::get('/skrd', [SkrdController::class, 'index'])->name('skrd.index');
     Route::get('/skrd/{id}', [SkrdController::class, 'show'])->whereNumber('id')->name('skrd.show');
+
+    // Transaksi — STS (scoped ke OPD pemilik API-Key, default status_bayar = 1)
+    Route::get('/sts', [StsController::class, 'index'])->name('sts.index');
+    Route::get('/sts/{id}', [StsController::class, 'show'])->whereNumber('id')->name('sts.show');
 });

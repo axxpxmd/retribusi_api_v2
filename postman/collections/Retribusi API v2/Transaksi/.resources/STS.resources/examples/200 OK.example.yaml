@@ -1,0 +1,59 @@
+$kind: http-example
+name: 200 OK
+request:
+  method: GET
+  url: '{{base_url}}/api/sts'
+  headers:
+    - key: API-Key
+      value: '{{api_key}}'
+    - key: Accept
+      value: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": true,
+        "message": "Data STS berhasil diambil.",
+        "opd": {
+          "id": 2,
+          "n_opd": "DINAS KESEHATAN",
+          "initial": "DINKES"
+        },
+        "filters": {
+          "tgl_bayar_awal": "2026-12-28",
+          "tgl_bayar_akhir": "2026-12-28",
+          "no_skrd": null,
+          "no_bayar": null,
+          "search": null
+        },
+        "data": [
+          {
+            "id": 1002,
+            "no_skrd": "SKRD-002",
+            "no_bayar": "1234567890",
+            "nm_wajib_pajak": "Budi Santoso",
+            "jenis_retribusi": "Retribusi Pelayanan Kesehatan",
+            "ntb": "NTB-001",
+            "tgl_bayar": "2026-12-28 11:30:00",
+            "tgl_skrd_awal": "2026-12-20",
+            "total_bayar": 155000,
+            "status_bayar": 1,
+            "status_ttd": "1"
+          }
+        ],
+        "meta": {
+          "current_page": 1,
+          "per_page": 25,
+          "total": 1,
+          "last_page": 1,
+          "from": 1,
+          "to": 1
+        }
+      }
+order: 1000
