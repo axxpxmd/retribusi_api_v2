@@ -22,39 +22,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::name('api.')->middleware('api.key')->group(function (): void {
-    /*
-    |----------------------------------------------------------------------
-    | Master Data — Pendapatan
-    |----------------------------------------------------------------------
-    */
-    // Daftar jenis pendapatan sesuai OPD pemilik API-Key
-    Route::get('/jenis-pendapatan', [JenisPendapatanController::class, 'index'])
-        ->name('jenis-pendapatan.index');
+    // Master Data — Pendapatan (scoped ke OPD pemilik API-Key)
+    Route::get('/jenis-pendapatan', [JenisPendapatanController::class, 'index'])->name('jenis-pendapatan.index');
+    Route::get('/rincian-jenis-pendapatan', [RincianJenisPendapatanController::class, 'index'])->name('rincian-jenis-pendapatan.index'); // opsional: ?id_jenis_pendapatan=
 
-    // Daftar rincian jenis pendapatan sesuai OPD pemilik API-Key (opsional: ?id_jenis_pendapatan=)
-    Route::get('/rincian-jenis-pendapatan', [RincianJenisPendapatanController::class, 'index'])
-        ->name('rincian-jenis-pendapatan.index');
+    // Master Data — Penanda Tangan (scoped ke OPD pemilik API-Key)
+    Route::get('/penanda-tangan', [PenandaTanganController::class, 'index'])->name('penanda-tangan.index');
 
-    /*
-    |----------------------------------------------------------------------
-    | Master Data — Penanda Tangan
-    |----------------------------------------------------------------------
-    */
-    // Daftar pejabat penanda tangan sesuai OPD pemilik API-Key
-    Route::get('/penanda-tangan', [PenandaTanganController::class, 'index'])
-        ->name('penanda-tangan.index');
-
-    /*
-    |----------------------------------------------------------------------
-    | Master Data — Wilayah (Kota Tangerang Selatan / kabupaten_id = 40)
-    |----------------------------------------------------------------------
-    */
-    // Daftar kecamatan pada kabupaten_id = 40
-    Route::get('/kecamatan', [KecamatanController::class, 'index'])
-        ->name('kecamatan.index');
-
-    // Daftar kelurahan berdasarkan ID kecamatan (hanya dalam kabupaten_id = 40)
-    Route::get('/kelurahan/{kecamatanId}', [KelurahanController::class, 'index'])
-        ->whereNumber('kecamatanId')
-        ->name('kelurahan.index');
+    // Master Data — Wilayah (kabupaten_id = 40)
+    Route::get('/kecamatan', [KecamatanController::class, 'index'])->name('kecamatan.index');
+    Route::get('/kelurahan/{kecamatanId}', [KelurahanController::class, 'index'])->whereNumber('kecamatanId')->name('kelurahan.index');
 });
